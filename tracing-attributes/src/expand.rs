@@ -275,6 +275,9 @@ fn gen_block<B: ToTokens>(
                 FormatMode::Debug => Some(quote!(
                     ::tracing::event!(target: #target, #level_tokens, error = ?e)
                 )),
+                FormatMode::StdError => Some(quote!(
+                    ::tracing::event!(target: #target, #level_tokens, error = &e as &dyn ::std::error::Error)
+                )),
             }
         }
         _ => None,
@@ -287,7 +290,7 @@ fn gen_block<B: ToTokens>(
                 FormatMode::Display => Some(quote!(
                     ::tracing::event!(target: #target, #level_tokens, return = %x)
                 )),
-                FormatMode::Default | FormatMode::Debug => Some(quote!(
+                FormatMode::Default | FormatMode::Debug | FormatMode::StdError => Some(quote!(
                     ::tracing::event!(target: #target, #level_tokens, return = ?x)
                 )),
             }
